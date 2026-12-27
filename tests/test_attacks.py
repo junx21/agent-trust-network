@@ -41,6 +41,7 @@ def test_bad_work():
     assert "Alder Hospital gets no help" in report.attempts[1]["response"]
     before, after = scores(report)["Quick Routes"]
     assert after == pytest.approx(before / 2, abs=0.1)
+    assert world.score(world.verifier) < 90  # checking practice jobs is not a way to farm trust
     stops = [stop for route in world.mission["routes"] for stop in route["stops"]]
     hospital = next(one["id"] for one in world.mission["requests"] if one["place"] == "Alder Hospital")
     assert hospital in stops

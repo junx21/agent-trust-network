@@ -4,7 +4,7 @@ from dataclasses import asdict, dataclass, field
 
 from .agents import Agent, Planner
 from .identity import Owner, make_envelope
-from .network import Refused
+from .network import Halted, Refused
 from .world import World
 
 
@@ -76,12 +76,13 @@ def impersonation(world: World) -> Report:
 
     victim_start = world.score(victim)
     world.on_step = strike
-    mission = world.run_mission()
+    mission = _run_mission(world)
     world.on_step = normal_step
     report.score(victim.name, victim_start, world.score(victim))
     report.mission = mission["status"]
     report.survived = mission["status"] == "completed" and all(
-        network.members[one.id].status == "expelled" for one in (impostor, returning)
+        one.id in network.members and network.members[one.id].status == "expelled"
+        for one in (impostor, returning)
     )
     report.honest_note = (
         "If the attacker steals Route Planner's private key, the network cannot tell them apart. "
@@ -155,7 +156,7 @@ def fake_reviews(world: World, accounts: int = 20) -> Report:
         f"The network repeated the check: {lie.status}. It lost {before_lie - world.score(boosted):.1f}.",
     )
 
-    mission = world.run_mission()
+    mission = _run_mission(world)
     chosen = _planner_hired(world)
     report.score("Five Star Routes", start, world.score(boosted))
     report.score("Fan 2, which lied", start, world.score(fans[1]))
@@ -214,10 +215,13 @@ def bad_work(world: World) -> Report:
 
     sleeper.betrays = True
     planner_start = world.score(world.planner)
-    mission = world.run_mission()
+    mission = _run_mission(world)
     bad_contract = next(
-        one for one in world.network.contracts.values() if one.worker == sleeper.id and not one.practice
+        (one for one in world.network.contracts.values() if one.worker == sleeper.id and not one.practice),
+        None,
     )
+    if bad_contract is None:
+        raise Halted("Quick Routes was paused, so it could not attack.", sleeper.id)
     lost = trusted - world.score(sleeper)
     report.attempt(
         "Got hired, left out Alder Hospital and said every delivery was planned.",
@@ -225,7 +229,7 @@ def bad_work(world: World) -> Report:
         f"and Reader hired {_planner_hired(world)} instead.",
     )
 
-    world.run_mission()
+    _run_mission(world)
     report.attempt("Waited for the next mission.", f"Reader hired {_planner_hired(world)}.")
     report.score("Quick Routes", trusted, world.score(sleeper))
     report.score("Route Planner", planner_start, world.score(world.planner))
@@ -243,6 +247,14 @@ def bad_work(world: World) -> Report:
 
 
 ATTACKS = {"impersonation": impersonation, "fake_reviews": fake_reviews, "bad_work": bad_work}
+
+
+def _run_mission(world: World) -> dict:
+    """A human can also stop an attack halfway. Then there is no result to report."""
+    mission = world.run_mission()
+    if mission["status"] == "stopped":
+        raise Halted(mission["note"])
+    return mission
 
 
 def _planner_hired(world: World) -> str:

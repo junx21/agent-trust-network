@@ -104,6 +104,8 @@ class Network:
     ) -> Session:
         """Let an agent in if it proves it holds its key and its owner vouches for it."""
         with self.lock:
+            if self.stopped:
+                raise Halted("A human stopped every agent.")
             problem = self._join_problem(profile, claimed_id, challenge, proof, owner_signature)
             self._challenges.discard(challenge)
             if problem:
@@ -261,10 +263,11 @@ class Network:
         verifier_was_right = check.output["passed"] == (not subject.problems)
         if not verifier_was_right:
             check.problems = ["The verdict does not match the public rules."]
-        self._close(check, reviewers=[check.client])
+        # Checking practice jobs is easy to farm, so it earns nothing. Lying still costs.
+        self._close(check, reviewers=[check.client], earns=not subject.practice)
         self._close(subject, reviewers=[subject.client, check.worker])
 
-    def _close(self, contract: Contract, reviewers: list[str]) -> None:
+    def _close(self, contract: Contract, reviewers: list[str], earns: bool = True) -> None:
         worker = self.name(contract.worker)
         if contract.problems:
             contract.status = "failed"
@@ -275,6 +278,8 @@ class Network:
             )
             return
         contract.status = "passed"
+        if not earns:
+            return
         owners = {
             self.members[one].profile.owner_key for one in [contract.worker, contract.client, *reviewers]
         }

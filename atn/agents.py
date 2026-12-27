@@ -165,6 +165,8 @@ def _compare(candidates) -> str:
         return "No agent has this skill."
     parts = [
         f"{one.name} {one.reputation:.0f}" + (f" ({one.refusal})" if one.refusal else "")
-        for one in candidates
+        for one in candidates[:4]
     ]
+    if len(candidates) > 4:
+        parts.append(f"{len(candidates) - 4} more")
     return f"Best reputation among: {', '.join(parts)}."
