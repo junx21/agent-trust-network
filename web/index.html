@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Trust Network</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><circle cx='5' cy='5' r='4.5' fill='%23fff' stroke='%23143240'/><path d='M.7 5.5h8.6A4.4 4.4 0 0 1 .7 5.5' fill='%233b86a5'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Agent Trust Network</h1>
+    <nav aria-label="Scenarios">
+      <button data-run="mission" class="primary">Run the mission</button>
+      <span class="group" role="group" aria-label="Attacks">
+        <span class="group-name">Attack it with</span>
+        <button data-run="impersonation">Impersonation</button>
+        <button data-run="fake_reviews">Fake reviews</button>
+        <button data-run="bad_work">Bad work</button>
+      </span>
+      <button id="reset">Start over</button>
+    </nav>
+    <button id="stop">Stop every agent</button>
+  </header>
+
+  <p id="status" role="status"></p>
+
+  <main>
+    <section class="map" aria-labelledby="map-title">
+      <h2 id="map-title">Port Alder</h2>
+      <svg id="map" viewBox="0 0 100 64" role="img" aria-label="Map of the flooded town, its requests and the vans' routes"></svg>
+      <ul id="routes" class="routes"></ul>
+    </section>
+
+    <section class="network" aria-labelledby="network-title">
+      <h2 id="network-title">The network</h2>
+      <svg id="network" viewBox="-52 -50 104 100" aria-label="Agents, closer to the centre when they are more trusted"></svg>
+      <p class="hint">The water level is each agent's reputation. Only agents inside the ring can take a mission. Select one to see its profile or pause it.</p>
+    </section>
+
+    <section class="log" aria-labelledby="log-title">
+      <h2 id="log-title">What happened and why</h2>
+      <p id="integrity" class="hint"></p>
+      <ol id="log" tabindex="0" aria-label="Audit log, newest first"></ol>
+    </section>
+
+    <section id="details" class="details" aria-live="polite" hidden></section>
+  </main>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
