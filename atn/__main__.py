@@ -3,6 +3,8 @@
 import argparse
 import sys
 
+from dotenv import load_dotenv
+
 from .attacks import ATTACKS, Report
 from .city import arrival_times
 from .world import World
@@ -45,6 +47,7 @@ def main() -> int:
     parser.add_argument("command", choices=["mission", *ATTACKS, "all", "serve"])
     parser.add_argument("--port", type=int, default=8000, help="port for serve")
     options = parser.parse_args()
+    load_dotenv()  # optional LLM settings, see .env.example
 
     if options.command == "serve":
         import uvicorn
